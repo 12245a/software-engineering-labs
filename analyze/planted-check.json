@@ -1,0 +1,77 @@
+[
+  {
+    "id": "PLANT-01",
+    "file": "code/app.py",
+    "method": "Desktop.parse_price",
+    "before": "        return int(amount * 100)",
+    "after": "        return int(ammount * 100)",
+    "reason": "正常票价解析到最后一行时，访问未定义的变量。",
+    "line": 1655,
+    "tools": {
+      "Pylint": {
+        "detected": true,
+        "codes_at_modified_line": [
+          "E0602"
+        ],
+        "new_messages": [
+          [
+            "app",
+            "E0602",
+            "Undefined variable 'ammount'"
+          ]
+        ]
+      },
+      "ChatGPT": {
+        "detected": true,
+        "review_result": "补充提示检查表单输入后检出。"
+      },
+      "ESBMC": {
+        "detected": true,
+        "scope": "只保留票价转分的返回表达式，输入为整数 19 元。",
+        "original": "verify_price.txt",
+        "mutant": "verify_price_mutant.txt",
+        "evaluation": "转换阶段明确指出 ammount 未定义，未进入模型检查。"
+      }
+    },
+    "runtime": "正常输入 19.99 触发 NameError。",
+    "replay": {
+      "original": "accepted 1999",
+      "mutant": "NameError name 'ammount' is not defined"
+    },
+    "input": "票价 19.99"
+  },
+  {
+    "id": "PLANT-02",
+    "method": "Ticketing.validate_requests",
+    "file": "code/ticketing.py",
+    "before": "        if not 1 <= len(requests) <= 2:",
+    "after": "        if not 1 <= len(requests) <= 3:",
+    "reason": "单笔报名上限从两张放宽为三张。",
+    "tools": {
+      "Pylint": {
+        "detected": false,
+        "codes_at_modified_line": [],
+        "new_messages": []
+      },
+      "ChatGPT": {
+        "detected": true,
+        "review_result": "首次审查检出。"
+      },
+      "ESBMC": {
+        "detected": true,
+        "scope": "非负票数",
+        "counterexample": {
+          "quantity": 3
+        },
+        "original": "verify_ticket_quantity.txt",
+        "mutant": "verify_ticket_quantity_mutant.txt"
+      }
+    },
+    "replay": {
+      "original": "RuleError 一次只能报名一至两张票。",
+      "mutant": "accepted 3"
+    },
+    "line": 1075,
+    "input": "三张票，各有持票人"
+  }
+]

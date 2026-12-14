@@ -1,0 +1,42 @@
+[
+  {
+    "name": "C0302",
+    "File": "code/app.py",
+    "Line": 1,
+    "observation": "模块有 2723 个物理行，超过 1000 行阈值",
+    "classification": "threshold_only",
+    "reason": "工具报告的度量阈值触发可核对，本轮未发现该条提示对应的功能缺陷。"
+  },
+  {
+    "name": "R0901",
+    "File": "code/app.py",
+    "Line": 39,
+    "observation": "CardList 的 Tkinter 继承链计入祖先数量，超过阈值",
+    "classification": "threshold_only",
+    "reason": "工具报告的度量阈值触发可核对，本轮未发现该条提示对应的功能缺陷。"
+  },
+  {
+    "name": "R0902",
+    "File": "code/app.py",
+    "Line": 108,
+    "observation": "Desktop 的实例属性数超过阈值，多个角色界面共享这个类",
+    "classification": "threshold_only",
+    "reason": "工具报告的度量阈值触发可核对，本轮未发现该条提示对应的功能缺陷。"
+  },
+  {
+    "name": "R0915",
+    "File": "code/app.py",
+    "Line": 111,
+    "observation": "Desktop 构造方法的语句数超过阈值",
+    "classification": "threshold_only",
+    "reason": "工具报告的度量阈值触发可核对，本轮未发现该条提示对应的功能缺陷。"
+  },
+  {
+    "name": "R0917",
+    "File": "code/ticketing.py",
+    "Line": 257,
+    "observation": "create_event 的位置参数数超过阈值",
+    "classification": "threshold_only",
+    "reason": "工具报告的度量阈值触发可核对，本轮未发现该条提示对应的功能缺陷。"
+  }
+]

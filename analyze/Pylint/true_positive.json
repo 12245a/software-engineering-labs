@@ -1,0 +1,12 @@
+[
+  {
+    "id": "PLANT-01",
+    "name": "E0602",
+    "File": "code/app.py",
+    "Line": 1655,
+    "At": "return int(ammount * 100)",
+    "source": "planted_temporary_copy",
+    "evidence": "正常输入 19.99 触发 NameError。",
+    "evaluation": "工具在临时副本的植入位置报出对应规则。"
+  }
+]

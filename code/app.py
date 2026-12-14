@@ -11,7 +11,7 @@ from tkinter import filedialog, font as tkfont, ttk
 
 from ticketing import (
     BOOKING_CUTOFF, SELF_CANCELLATION_CUTOFF, AlreadyCheckedIn, RuleError,
-    SessionDraft, SoldOut, TicketRequest, Ticketing,
+    SessionDraft, SoldOut, TicketRequest, Ticketing, format_price,
 )
 
 STATES = {
@@ -1509,7 +1509,7 @@ class Desktop:
             if initial.ends_at else 120
         )
         tickets = "\n".join(
-            f"{name},{Decimal(price) / 100:.2f},{quota}" for name, price,
+            f"{name},{format_price(price)},{quota}" for name, price,
             quota in initial.ticket_types
         )
         fields = [
@@ -1646,10 +1646,13 @@ class Desktop:
     @staticmethod
     def parse_price(price):
         """Convert a decimal price to whole cents without rounding."""
-        cents = Decimal(price.strip()) * 100
-        if not cents.is_finite() or cents != cents.to_integral_value():
+        amount = Decimal(price.strip())
+        if (
+            not amount.is_finite()
+            or amount != amount.quantize(Decimal("0.01"))
+        ):
             raise RuleError("请填写有效票价，最多保留两位小数。")
-        return int(cents)
+        return int(amount * 100)
 
     def submit_change(self):
         """Collect changes for the selected session and one ticket type."""
@@ -1673,7 +1676,7 @@ class Desktop:
                 ("开始时间（年-月-日 时:分:秒）", ticket["starts_at"].replace("T", " ")),
                 ("场次容量", str(ticket["session_capacity"])),
                 ("票种容量", str(ticket["capacity"])),
-                ("票价（元）", f"{ticket['price_cents'] / 100:.2f}"),
+                ("票价（元）", format_price(ticket["price_cents"])),
             ],
             message=f"票种：{ticket['name']}。审核期间继续使用原配置。",
         )
@@ -1735,8 +1738,8 @@ class Desktop:
                 f"→ {request['session_capacity']}\n"
                 f"{request['name']}容量：{request['old_quota']} "
                 f"→ {request['ticket_capacity']}\n"
-                f"票价：¥{request['old_price'] / 100:.2f} "
-                f"→ ¥{request['price_cents'] / 100:.2f}"
+                f"票价：¥{format_price(request['old_price'])} "
+                f"→ ¥{format_price(request['price_cents'])}"
             )
         return ""
 
@@ -1787,7 +1790,7 @@ class Desktop:
             raise RuleError("该场次暂无可选票种。")
         options = {
             (
-                f"{row['name']} · ¥{row['price_cents'] / 100:.2f}"
+                f"{row['name']} · ¥{format_price(row['price_cents'])}"
                 f" · 余 {row['available']} 张"
             ): row["id"]
             for row in types
@@ -1877,11 +1880,11 @@ class Desktop:
             if accept:
                 if row["status"] != "offered":
                     raise RuleError("当前没有可确认的递补名额。")
-                amount = Decimal(row["amount"]) / 100
+                amount = format_price(row["amount"])
                 if not self.confirm_action(
                     "确认递补",
                     f"{row['title']} · {self.session_label(row)}\n"
-                    f"{row['types']}\n合计 ¥{amount:.2f}",
+                    f"{row['types']}\n合计 ¥{amount}",
                     parent=window,
                 ):
                     return
@@ -1985,7 +1988,8 @@ class Desktop:
             summary.configure(text=(
                 f"报名 #{first['registration_id']} · {first['title']}\n"
                 f"{self.session_label(first)}\n"
-                f"{state} · {len(rows)} 张票 · ¥{first['amount'] / 100:.2f}\n"
+                f"{state} · {len(rows)} 张票 · "
+                f"¥{format_price(first['amount'])}\n"
                 f"{payment}"
             ))
             now = self.service.clock()
@@ -2088,7 +2092,7 @@ class Desktop:
             state = "尚未签到"
         ttk.Label(
             card, style="CardTitle.TLabel", wraplength=315,
-            text=f"{ticket['name']} · ¥{ticket['price_cents'] / 100:.2f}",
+            text=f"{ticket['name']} · ¥{format_price(ticket['price_cents'])}",
         ).pack(anchor="w")
         ttk.Label(
             card, style="CardDetail.TLabel", wraplength=315,
@@ -2335,7 +2339,7 @@ class Desktop:
             table.delete(*table.get_children())
             for row in records:
                 table.insert("", "end", iid=str(row["id"]), values=(
-                    row["id"], row["name"], f"¥{row['amount'] / 100:.2f}",
+                    row["id"], row["name"], f"¥{format_price(row['amount'])}",
                     states[row["status"]],
                     self.payment_label(row) if row["amount"] else "免费",
                 ))

@@ -1,0 +1,7 @@
+Command: esbmc verify_price_mutant.py --python <python.exe>
+Exit: 4294967294
+ESBMC version 8.8.0 64-bit x86_64 windows
+Target: 64-bit little-endian x86_64-unknown-windows with esbmclibc
+Parsing verify_price_mutant.py
+Converting
+ERROR: Variable 'ammount' is not defined in function 'cents' at line 4.

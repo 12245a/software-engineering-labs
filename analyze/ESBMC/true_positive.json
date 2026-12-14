@@ -1,0 +1,27 @@
+[
+  {
+    "id": "PLANT-01",
+    "name": "票价换算引用未定义变量",
+    "File": "analyze/ESBMC/verify_price_mutant.py",
+    "Line": 4,
+    "At": "return int(ammount * 100)",
+    "source": "model_of_planted_temporary_copy",
+    "project_file": "code/app.py",
+    "project_line": 1655,
+    "reason": "转换阶段明确指出 ammount 未定义，未进入模型检查。"
+  },
+  {
+    "id": "PLANT-02",
+    "name": "单笔报名允许三张票",
+    "File": "analyze/ESBMC/verify_ticket_quantity_mutant.py",
+    "Line": 12,
+    "At": "assert accepts_quantity(quantity) == (quantity == 1 or quantity == 2)",
+    "source": "model_of_planted_temporary_copy",
+    "project_file": "code/ticketing.py",
+    "project_line": 1075,
+    "counterexample": {
+      "quantity": 3
+    },
+    "reason": "原条件模型通过，植入条件违反断言。仅验证局部判断。"
+  }
+]

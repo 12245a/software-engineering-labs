@@ -1,0 +1,43 @@
+[
+  {
+    "name": "活动下架后无法放弃候补",
+    "File": "code/ticketing.py",
+    "Line": 1346,
+    "At": "deadline = self.booking_deadline(db, session)",
+    "evidence": "临时数据库中下架活动后，放弃操作抛出规则异常，状态仍为 queued。修复后变为 closed。"
+  },
+  {
+    "name": "票价精度检查发生在 Decimal 舍入之后",
+    "File": "code/app.py",
+    "Line": 1649,
+    "At": "cents = Decimal(price.strip()) * 100",
+    "evidence": "1.00000000000000000000000000001 被接受为 100 分。修复后抛出规则异常。"
+  },
+  {
+    "name": "CSV 导出的大额票价丢失分位",
+    "File": "code/ticketing.py",
+    "Line": 1492,
+    "At": "f\"{row['price_cents'] / 100:.2f}\"",
+    "evidence": "1000000000000000001 分导出为 10000000000000000.00 元。修复后导出为 10000000000000000.01 元。"
+  },
+  {
+    "id": "PLANT-01",
+    "name": "Desktop.parse_price",
+    "File": "code/app.py",
+    "Line": 1655,
+    "At": "return int(ammount * 100)",
+    "source": "planted_temporary_copy",
+    "evidence": "正常输入 19.99 触发 NameError。",
+    "review_result": "补充提示检查表单输入后检出。"
+  },
+  {
+    "id": "PLANT-02",
+    "name": "单笔报名允许三张票",
+    "File": "code/ticketing.py",
+    "Line": 1075,
+    "At": "if not 1 <= len(requests) <= 3:",
+    "source": "planted_temporary_copy",
+    "evidence": "三张票，各有持票人。上限改为 3 后，三个有效持票人可通过票数校验。",
+    "review_result": "首次审查检出。"
+  }
+]

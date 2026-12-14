@@ -1,0 +1,43 @@
+Command: esbmc verify_ticket_quantity_mutant.py --python <python.exe>
+Exit: 1
+ESBMC version 8.8.0 64-bit x86_64 windows
+Target: 64-bit little-endian x86_64-unknown-windows with esbmclibc
+Parsing verify_ticket_quantity_mutant.py
+Converting
+Generating GOTO Program
+GOTO program creation time: 1.085s
+GOTO program processing time: 0.001s
+Starting Bounded Model Checking
+Symex completed in: 0.002s (115 assignments)
+Caching time: 0.000s (removed 0 assertions)
+Slicing time: 0.000s (removed 107 assignments)
+Generated 1 VCC(s), 1 remaining after simplification (8 assignments)
+No solver specified; defaulting to z3
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.001s
+Solving with solver Z3 v4.13.3
+Runtime decision procedure: 0.003s
+Building error trace
+
+[Counterexample]
+
+
+State 2 file verify_ticket_quantity_mutant.py line 10 column 0 thread 0
+----------------------------------------------------
+  quantity = 3 (00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000011)
+
+State 4 file verify_ticket_quantity_mutant.py line 12 column 0 thread 0
+----------------------------------------------------
+Violated property:
+  file verify_ticket_quantity_mutant.py line 12 column 0
+  assertion (signed int)return_value$_accepts_quantity$1 == ((signed int)(quantity == 1 || quantity == 2))
+  (signed int)return_value$_accepts_quantity$1 == ((signed int)(quantity == 1 || quantity == 2))
+
+
+** Results:
+verify_ticket_quantity_mutant.py
+  FAILED       [global.assertion.1]  line 12  assertion (signed int)return_value$_accepts_quantity$1 == ((signed int)(quantity == 1 || quantity == 2))
+
+** 1 of 1 properties failed
+
+VERIFICATION FAILED

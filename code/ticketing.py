@@ -7,6 +7,7 @@ from collections import Counter
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from threading import Lock
 
@@ -14,6 +15,12 @@ from threading import Lock
 BOOKING_CUTOFF = timedelta(hours=2)
 OFFER_WINDOW = timedelta(minutes=30)
 SELF_CANCELLATION_CUTOFF = timedelta(hours=24)
+
+
+def format_price(cents):
+    """Format a stored integer price in yuan without binary rounding."""
+    return f"{Decimal(cents) / 100:.2f}"
+
 
 PUBLIC_EVENT = (
     "(e.status = 'published' OR (e.status = 'pending' AND EXISTS ("
@@ -1071,17 +1078,19 @@ class Ticketing:
             raise RuleError("请填写每张票的持票人。")
         return requests
 
-    def booking_deadline(self, db, session_id):
-        """Return the deadline for a session that is open to booking."""
+    def booking_deadline(self, db, session_id, *, required=True):
+        """Return the booking deadline or optionally allow a closed session."""
         session = db.execute(
             "SELECT s.starts_at FROM sessions s "
             "JOIN events e ON s.event_id = e.id WHERE s.id = ? AND "
             f"{PUBLIC_EVENT} AND s.cancelled_at IS NULL",
             (session_id,),
         ).fetchone()
-        if session is None:
+        if session is not None:
+            return _booking_deadline_for(session["starts_at"])
+        if required:
             raise RuleError("该场次尚未开放报名。")
-        return _booking_deadline_for(session["starts_at"])
+        return None
 
     @staticmethod
     def require_no_registration(db, actor, session_id):
@@ -1343,7 +1352,7 @@ class Ticketing:
             if row is None or row["status"] not in ("queued", "offered"):
                 raise RuleError("找不到可操作的候补记录。")
             session = row["session_id"]
-            deadline = self.booking_deadline(db, session)
+            deadline = self.booking_deadline(db, session, required=accept)
             now = self.clock()
             if not accept:
                 db.execute(
@@ -1351,7 +1360,8 @@ class Ticketing:
                     (entry,),
                 )
                 self.log(db, actor, "放弃候补", entry, target_type="waitlist")
-                self.advance_waitlist(db, session, now, deadline)
+                if deadline is not None:
+                    self.advance_waitlist(db, session, now, deadline)
                 return []
             if (
                 row["status"] != "offered"
@@ -1489,7 +1499,7 @@ class Ticketing:
                     "",
                     self.csv_cell(row["holder_name"]),
                     self.csv_cell(row["ticket_type"]),
-                    f"{row['price_cents'] / 100:.2f}", status,
+                    format_price(row["price_cents"]), status,
                 ))
         return len(roster)
 
