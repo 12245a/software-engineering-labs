@@ -1,0 +1,33 @@
+name: Ticketing Tests
+
+# Run on pushes to master and pull requests targeting master.
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Match the project's desktop runtime and make Tkinter importable.
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+
+      - name: Install test dependencies
+        run: python -m pip install -r test/requirements.txt
+
+      - name: Run unit, integration, and regression tests
+        run: python -m pytest -v test
+
+      - name: Fuzz ticket-price input
+        run: python -m pytest -v test/fuzz_price.py

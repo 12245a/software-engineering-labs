@@ -1,0 +1,99 @@
+Before: lab3-final (d83cb22), replay input 1e999998, exit 1
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lanying\AppData\Local\Programs\Python\Python310\python.exe
+hypothesis profile 'default'
+rootdir: <project>
+plugins: cov-7.1.0, hypothesis-6.168.5
+collecting ... collected 1 item
+
+test/fuzz_price.py::test_extreme_exponent_is_rejected_normally FAILED    [100%]
+
+================================== FAILURES ===================================
+_________________ test_extreme_exponent_is_rejected_normally __________________
+
+    @settings(max_examples=1000, deadline=None, derandomize=True, database=None)
+>   @given(exponent=st.integers(min_value=999_998, max_value=1_000_100))
+
+test\fuzz_price.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+test\fuzz_price.py:34: in test_extreme_exponent_is_rejected_normally
+    Desktop.parse_price(f"1e{exponent}")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+price = '1e999998'
+
+    @staticmethod
+    def parse_price(price):
+        """Convert a decimal price to whole cents without rounding."""
+>       cents = Decimal(price.strip()) * 100
+E       decimal.Overflow: [<class 'decimal.Overflow'>]
+E       Failing test case: test_extreme_exponent_is_rejected_normally(
+E           exponent=999998,  # or any other generated value
+E       )
+
+code\app.py:1649: Overflow
+============================ Hypothesis Statistics ============================
+test/fuzz_price.py::test_extreme_exponent_is_rejected_normally:
+
+  - during generate phase (0.72 seconds):
+    - Typical runtimes: ~ 48-220 ms, of which ~ 0-2 ms in data generation
+    - 0 passing, 10 failing, and 0 invalid test cases
+    - Found 1 distinct error in this phase
+
+  - during shrink phase (0.05 seconds):
+    - Typical runtimes: ~ 47ms, of which < 1ms in data generation
+    - 0 passing, 1 failing, and 0 invalid test cases
+    - Tried 1 shrinks of which 0 were successful
+
+  - during explain phase (3.38 seconds):
+    - Typical runtimes: ~ 45-76 ms, of which < 1ms in data generation
+    - 0 passing, 59 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+=========================== short test summary info ===========================
+FAILED test/fuzz_price.py::test_extreme_exponent_is_rejected_normally - decim...
+============================== 1 failed in 5.72s ==============================
+
+After: working tree, all three properties, exit 0
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lanying\AppData\Local\Programs\Python\Python310\python.exe
+hypothesis profile 'default'
+rootdir: <project>
+plugins: cov-7.1.0, hypothesis-6.168.5
+collecting ... collected 3 items
+
+test/fuzz_price.py::test_price_is_exact_or_rejected PASSED               [ 33%]
+test/fuzz_price.py::test_extreme_exponent_is_rejected_normally PASSED    [ 66%]
+test/fuzz_price.py::test_valid_cent_amount_round_trips PASSED            [100%]
+============================ Hypothesis Statistics ============================
+
+test/fuzz_price.py::test_price_is_exact_or_rejected:
+
+  - during generate phase (2.57 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-2 ms in data generation
+    - 1000 passing, 0 failing, and 45 invalid test cases
+
+  - Stopped because settings.max_examples=1000
+
+
+test/fuzz_price.py::test_extreme_exponent_is_rejected_normally:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 103 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+test/fuzz_price.py::test_valid_cent_amount_round_trips:
+
+  - during generate phase (0.51 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 1000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=1000
+
+
+============================== 3 passed in 7.66s ==============================

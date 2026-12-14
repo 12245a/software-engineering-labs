@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lanying\AppData\Local\Programs\Python\Python310\python.exe
+rootdir: C:\Users\lanying\Desktop\软工lab1
+plugins: cov-7.1.0
+collecting ... collected 17 items
+
+test/test_check_in.py::test_valid_ticket_records_attendance PASSED       [  5%]
+test/test_check_in.py::test_duplicate_check_in_preserves_original_time PASSED [ 11%]
+test/test_check_in.py::test_missing_ticket_is_rejected[unknown-code] PASSED [ 17%]
+test/test_check_in.py::test_missing_ticket_is_rejected[wrong-session] PASSED [ 23%]
+test/test_check_in.py::test_closed_or_unauthorized_session_is_rejected[unauthorized] PASSED [ 29%]
+test/test_check_in.py::test_closed_or_unauthorized_session_is_rejected[cancelled-session] PASSED [ 35%]
+test/test_check_in.py::test_closed_or_unauthorized_session_is_rejected[unlisted-event] PASSED [ 41%]
+test/test_check_in.py::test_participant_cannot_check_in_their_own_ticket PASSED [ 47%]
+test/test_check_in.py::test_cancelled_registration_is_rejected PASSED    [ 52%]
+test/test_check_in.py::test_check_in_is_rejected_at_exact_end_time PASSED [ 58%]
+test/test_check_in.py::test_two_tickets_on_one_order_can_check_in_independently PASSED [ 64%]
+test/test_regressions.py::PriceTests::test_accepts_whole_cents_with_trailing_zeroes PASSED [ 70%]
+test/test_regressions.py::PriceTests::test_rejects_fraction_that_would_round_to_a_whole_cent PASSED [ 76%]
+test/test_regressions.py::WaitlistTests::test_can_leave_waitlist_after_activity_is_unlisted PASSED [ 82%]
+test/test_regressions.py::WaitlistTests::test_cannot_confirm_existing_offer_after_activity_is_unlisted PASSED [ 88%]
+test/test_regressions.py::RosterTests::test_export_preserves_last_cent_of_a_large_price PASSED [ 94%]
+test/test_ticketing_integration.py::test_activity_to_check_in_workflow PASSED [100%]
+
+============================= 17 passed in 3.10s ==============================
